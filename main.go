@@ -28,7 +28,7 @@ func main() {
 	mux.HandleFunc("/", rootHandler)
 	mux.HandleFunc("/users", data.userHandler)
 	mux.HandleFunc("DELETE /users/", data.deleteHandler)
-	server.Handler = mux
+	server.Handler = logger(mux)
 
 	log.Printf("Server is starting at PORT %v", server.Addr)
 	log.Fatal(server.ListenAndServe())
@@ -121,4 +121,13 @@ func (api *apiData) deleteHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusBadRequest)
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode("No Such User Found")
+}
+
+func logger(next http.Handler) http.Handler {
+
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		log.Printf("Method: %v, Path: %v", r.Method, r.URL.Path)
+		next.ServeHTTP(w, r)
+	})
+
 }
