@@ -43,6 +43,10 @@ func main() {
 
 	server.Addr = ":8000"
 
+	server.Protocols = new(http.Protocols)
+	server.Protocols.SetHTTP1(true)
+	server.Protocols.SetUnencryptedHTTP2(true)
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/", rootHandler)
